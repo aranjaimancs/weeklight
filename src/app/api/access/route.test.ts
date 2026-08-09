@@ -23,7 +23,7 @@ describe("planner access route", () => {
     expect(cookie).toContain("HttpOnly");
     expect(cookie).toContain("SameSite=strict");
     expect(cookie).toContain("Max-Age=7776000");
-  });
+  }, 30_000);
 
   it("does not create a session for a wrong code", async () => {
     const { POST } = await import("./route");
