@@ -1,3 +1,5 @@
+import { addDays, format, isSameDay } from "date-fns";
+import { fromDateKey } from "@/lib/domain/dates";
 import type { PlannerTask } from "@/lib/domain/types";
 import { groupAllTasks, sortTasks } from "@/lib/domain/tasks";
 import { TaskCard } from "./task-card";
@@ -9,6 +11,12 @@ type AllTasksViewProps = {
   onEdit: (task: PlannerTask) => void;
   onToggle: (task: PlannerTask) => void;
 };
+
+function formatDueDateLabel(dueDate: string, now: Date): string {
+  const due = fromDateKey(dueDate);
+  const date = format(due, "MMM d");
+  return isSameDay(due, addDays(now, 1)) ? `${date} (Tomorrow)` : date;
+}
 
 export function AllTasksView({ tasks, now, showCompleted, onEdit, onToggle }: AllTasksViewProps) {
   const groups = groupAllTasks(tasks, now);
@@ -25,11 +33,11 @@ export function AllTasksView({ tasks, now, showCompleted, onEdit, onToggle }: Al
         {groups.map((group) => (
           <section key={group.label} className="task-group">
             <h2>{group.label}</h2>
-            <div>{group.tasks.map((task) => <TaskCard key={task.id} task={task} now={now} onEdit={onEdit} onToggle={onToggle} />)}</div>
+            <div>{group.tasks.map((task) => <TaskCard key={task.id} task={task} now={now} statusLabel={formatDueDateLabel(task.dueDate, now)} onEdit={onEdit} onToggle={onToggle} />)}</div>
           </section>
         ))}
         {completed.length ? (
-          <section className="task-group completed-group"><h2>Completed</h2><div>{completed.map((task) => <TaskCard key={task.id} task={task} now={now} onEdit={onEdit} onToggle={onToggle} />)}</div></section>
+          <section className="task-group completed-group"><h2>Completed</h2><div>{completed.map((task) => <TaskCard key={task.id} task={task} now={now} statusLabel={formatDueDateLabel(task.dueDate, now)} onEdit={onEdit} onToggle={onToggle} />)}</div></section>
         ) : null}
       </div>
     </section>
